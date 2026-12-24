@@ -1,0 +1,8 @@
+name: Fuel
+description: Refined high-energy liquid fuel synthesized from oil, power, and atmospheric hydrogen.
+color: f59e0b
+flammability: 1.4
+explosiveness: 0.7
+viscosity: 0.45
+heatCapacity: 0.3
+research: oil

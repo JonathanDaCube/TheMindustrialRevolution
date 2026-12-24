@@ -1,0 +1,6 @@
+name: Tin
+description: A soft silvery metal mined with Pneumatic Drills or better. Alloyed with copper to make Bronze.
+color: b8b2a6
+hardness: 3
+cost: 1.0
+research: lead

@@ -1,0 +1,8 @@
+name: Plutonium
+description: An unstable fissile ore requiring a tier 6 drill to harvest.
+color: e8569c
+hardness: 6
+radioactivity: 1.8
+explosiveness: 0.4
+cost: 2.5
+research: uranium

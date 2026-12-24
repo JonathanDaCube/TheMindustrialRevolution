@@ -1,0 +1,6 @@
+name: Zinc
+description: A bluish-silver metal mined with Pneumatic Drills or better. Alloyed with copper to make Brass.
+color: 9aa6b8
+hardness: 3
+cost: 1.0
+research: copper

@@ -1,0 +1,5 @@
+name: Brass
+description: A durable golden alloy forged from copper and zinc.
+color: d9b84e
+cost: 1.2
+research: zinc

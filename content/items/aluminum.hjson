@@ -1,0 +1,6 @@
+name: Aluminum
+description: A lightweight structural metal mined with Pneumatic Drills or better.
+color: c2cbd4
+hardness: 3
+cost: 1.0
+research: titanium

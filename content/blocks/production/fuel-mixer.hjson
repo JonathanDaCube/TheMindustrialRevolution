@@ -1,0 +1,41 @@
+type: GenericCrafter
+name: Fuel Mixer
+description: Synthesizes Fuel from Oil, power, and hydrogen extracted from the air.
+size: 3
+health: 480
+hasPower: true
+hasLiquids: true
+liquidCapacity: 40
+craftTime: 60
+consumes: {
+  power: 4.5
+  liquid: {
+    liquid: oil
+    amount: 0.25
+  }
+}
+outputLiquid: fuel/0.25
+requirements: [
+  titanium/120
+  aluminum/120
+  silicon/100
+  metaglass/80
+  bronze/60
+  brass/60
+  thorium/50
+  plastanium/40
+]
+category: crafting
+research: {
+  parent: cryofluid-mixer
+  requirements: [
+    titanium/6000
+    aluminum/6000
+    silicon/5000
+    metaglass/4000
+    bronze/3000
+    brass/3000
+    thorium/2500
+    plastanium/2000
+  ]
+}

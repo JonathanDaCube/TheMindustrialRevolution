@@ -1,0 +1,17 @@
+type: flying
+name: Aero
+description: Fast, unarmed logistics transport unit carrying up to 100 items between Logistics Platforms within an Aeronautical Beacon network.
+isEnemy: false
+flying: true
+lowAltitude: true
+health: 75
+speed: 3.0
+accel: 0.08
+drag: 0.01
+rotateSpeed: 10
+itemCapacity: 100
+hitSize: 9
+engineOffset: 5.5
+engineSize: 2.5
+weapons: []
+research: flare

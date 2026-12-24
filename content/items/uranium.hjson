@@ -1,0 +1,7 @@
+name: Uranium
+description: A heavy radioactive ore requiring a tier 6 drill to harvest.
+color: 6bff5e
+hardness: 6
+radioactivity: 1.2
+cost: 2.0
+research: thorium

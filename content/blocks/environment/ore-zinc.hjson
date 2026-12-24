@@ -1,0 +1,5 @@
+type: OreBlock
+itemDrop: zinc
+oreDefault: true
+oreScale: 24.5
+oreThreshold: 0.87

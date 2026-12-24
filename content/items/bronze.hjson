@@ -1,0 +1,5 @@
+name: Bronze
+description: A tough reddish-gold alloy forged from copper and tin.
+color: c9864c
+cost: 1.2
+research: tin
