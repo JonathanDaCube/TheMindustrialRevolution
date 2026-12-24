@@ -214,7 +214,7 @@ korvax.drawOrbit = false;
 // ---------------------------------------------------------------------------
 // Outer Orbit (farthest from Helios): Aurelia (cold cyan)
 // Moons: Cinder (closer, grey/whiteish) and Vespera (farther out, grey/whiteish).
-// Locked until "Mindustrial Revolution" is researched.
+// Visible in campaign Planet Selector; launching is gated by "Mindustrial Revolution".
 // ---------------------------------------------------------------------------
 const aurelia = makeBody({
     id: "aurelia",
@@ -233,7 +233,7 @@ const aurelia = makeBody({
     hasAtmosphere: true,
     mag: 0.38,
     startSector: 15,
-    alwaysUnlocked: false,
+    alwaysUnlocked: true,
     accessible: true
 });
 aurelia.orbitRadius = 26;
@@ -402,6 +402,9 @@ function applyHeliosVisibilityFilters(bodies) {
 
         if (isVanillaContent(content) || isOurModContent(content)) {
             bodies.forEach(body => content.shownPlanets.add(body));
+            if (isOurModContent(content)) {
+                content.shownPlanets.add(Planets.serpulo);
+            }
         } else {
             // Third-party mod content added to Serpulo: hide from Helios
             bodies.forEach(body => content.shownPlanets.remove(body));
@@ -2243,9 +2246,30 @@ function getCustomOreList() {
     ];
 }
 
+function canLaunchToHelios() {
+    return mindustrialRevolution.unlocked();
+}
+
+function createThalassaGenerator() {
+    return extend(SerpuloPlanetGenerator, {
+        allowLanding(sector) {
+            return canLaunchToHelios();
+        },
+        allowAcceleratorLanding(sector) {
+            return canLaunchToHelios();
+        }
+    });
+}
+
 function createAureliaGenerator() {
     const customOres = getCustomOreList();
     return extend(SerpuloPlanetGenerator, {
+        allowLanding(sector) {
+            return canLaunchToHelios();
+        },
+        allowAcceleratorLanding(sector) {
+            return canLaunchToHelios();
+        },
         // Compress height variation so Aurelia sectors are flatter with less empty wall space
         rawHeight(position) {
             const h = this.super$rawHeight(position);
@@ -2292,6 +2316,12 @@ function createAureliaGenerator() {
 function createKorvaxGenerator() {
     const customOres = getCustomOreList();
     return extend(ErekirPlanetGenerator, {
+        allowLanding(sector) {
+            return canLaunchToHelios();
+        },
+        allowAcceleratorLanding(sector) {
+            return canLaunchToHelios();
+        },
         getColor(position) {
             return Color.valueOf("7a2117").lerp(
                 Color.valueOf("e8742a"),
@@ -2331,6 +2361,12 @@ function createKorvaxGenerator() {
 function createBarrenMoonGenerator() {
     // Vespera & Cinder: dark, relatively flat stone terrain, NO ores and NO pools.
     return extend(SerpuloPlanetGenerator, {
+        allowLanding(sector) {
+            return canLaunchToHelios();
+        },
+        allowAcceleratorLanding(sector) {
+            return canLaunchToHelios();
+        },
         rawHeight(position) {
             const h = this.super$rawHeight(position);
             return Mathf.clamp(0.42 + (h - 0.5) * 0.25);
@@ -2387,6 +2423,12 @@ function createNereidGenerator() {
     ];
 
     return extend(SerpuloPlanetGenerator, {
+        allowLanding(sector) {
+            return canLaunchToHelios();
+        },
+        allowAcceleratorLanding(sector) {
+            return canLaunchToHelios();
+        },
         rawHeight(position) {
             const h = this.super$rawHeight(position);
             return Mathf.clamp(0.42 + (h - 0.5) * 0.28);
@@ -2932,7 +2974,8 @@ spikedWall.buildType = () => extend(Wall.WallBuild, spikedWall, {
 });
 
 Events.on(ContentInitEvent, () => {
-    // Assign custom planet generators (Thalassa & moons keep SerpuloPlanetGenerator)
+    // Assign custom planet generators (all gate landing on "Mindustrial Revolution")
+    thalassa.generator = createThalassaGenerator();
     aurelia.generator = createAureliaGenerator();
     korvax.generator = createKorvaxGenerator();
     cinder.generator = createBarrenMoonGenerator();
