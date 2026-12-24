@@ -1,0 +1,56 @@
+type: ConsumeGenerator
+name: Plasma Boiler
+description: Boils high-volume water with superheated plasma to generate 5,000 power/sec.
+
+size: 3
+health: 1100
+armor: 6
+hasPower: true
+hasLiquids: true
+liquidCapacity: 120
+
+powerProduction: 83.3333
+
+consumes: {
+  liquids: [
+    plasma/0.0167
+    water/1.6667
+  ]
+}
+
+drawer: {
+  type: DrawMulti
+  drawers: [
+    {
+      type: DrawRegion
+      suffix: -bottom
+    }
+    {
+      type: DrawLiquidTile
+      drawLiquid: water
+      padding: 3
+    }
+    {
+      type: DrawDefault
+    }
+    {
+      type: DrawGlowRegion
+      suffix: -glow
+      color: c98bff
+    }
+  ]
+}
+
+generateEffect: steam
+effectChance: 0.08
+
+requirements: [
+  copper/180
+  lead/150
+  graphite/120
+  silicon/110
+  titanium/95
+  thorium/70
+]
+category: power
+research: thermal-generator

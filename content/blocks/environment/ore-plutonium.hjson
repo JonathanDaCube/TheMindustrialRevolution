@@ -1,0 +1,5 @@
+type: OreBlock
+itemDrop: plutonium
+oreDefault: true
+oreScale: 27.0
+oreThreshold: 0.92

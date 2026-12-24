@@ -1,0 +1,5 @@
+type: OreBlock
+itemDrop: tungsten
+oreDefault: true
+oreScale: 25.5
+oreThreshold: 0.90

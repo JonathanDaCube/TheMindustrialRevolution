@@ -1,0 +1,68 @@
+type: GenericCrafter
+name: Plasma Chamber
+description: Superheats slag with pyratite into ionized plasma. Must be continuously cooled with cryofluid or it will overheat and ignite a 10-block radius.
+
+size: 3
+health: 800
+hasPower: true
+hasLiquids: true
+hasItems: true
+liquidCapacity: 40
+itemCapacity: 20
+
+craftTime: 60
+outputLiquid: plasma/0.25
+
+consumes: {
+  power: 8.0
+  items: [
+    pyratite/1
+  ]
+  liquids: [
+    slag/0.2
+    cryofluid/0.15
+  ]
+}
+
+drawer: {
+  type: DrawMulti
+  drawers: [
+    {
+      type: DrawRegion
+      suffix: -bottom
+    }
+    {
+      type: DrawLiquidTile
+      drawLiquid: slag
+      padding: 3
+    }
+    {
+      type: DrawLiquidTile
+      drawLiquid: plasma
+      padding: 3
+    }
+    {
+      type: DrawDefault
+    }
+    {
+      type: DrawGlowRegion
+      suffix: -glow
+      color: c98bff
+    }
+  ]
+}
+
+craftEffect: smeltsmoke
+updateEffect: fireballsmoke
+updateEffectChance: 0.05
+
+requirements: [
+  copper/140
+  lead/120
+  graphite/90
+  silicon/100
+  titanium/85
+  thorium/60
+]
+category: crafting
+research: cryofluid-mixer

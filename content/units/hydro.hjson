@@ -1,0 +1,73 @@
+type: flying
+name: Hydro
+description: Mega-class Cryo core unit deployed by Core: Hydrogen. Fast builder and miner with non-healing, non-building-damaging bolts.
+controller: BuilderAI
+isEnemy: false
+flying: true
+lowAltitude: true
+health: 460
+armor: 3
+speed: 2.6
+drag: 0.06
+accel: 0.08
+rotateSpeed: 5
+buildSpeed: 2.6
+mineSpeed: 8
+mineTier: 3
+itemCapacity: 60
+hitSize: 13
+engineOffset: 7.5
+engineSize: 3.3
+coreUnitDock: true
+weapons: [
+  {
+    name: hydro-weapon
+    shootY: 2
+    reload: 24
+    x: 4.5
+    y: 4
+    top: false
+    ejectEffect: none
+    recoil: 1
+    shoot: {
+      shots: 2
+      shotDelay: 4
+    }
+    bullet: {
+      type: LaserBoltBulletType
+      speed: 5.2
+      lifetime: 30
+      damage: 10
+      collidesTeam: false
+      healPercent: 0
+      buildingDamageMultiplier: 0.01
+      backColor: 4fd1ff
+      frontColor: e0fbff
+    }
+  }
+  {
+    name: hydro-weapon
+    shootY: 2
+    reload: 24
+    x: 6.5
+    y: -3
+    top: false
+    ejectEffect: none
+    recoil: 1
+    shoot: {
+      shots: 2
+      shotDelay: 4
+    }
+    bullet: {
+      type: LaserBoltBulletType
+      speed: 5.2
+      lifetime: 30
+      damage: 10
+      collidesTeam: false
+      healPercent: 0
+      buildingDamageMultiplier: 0.01
+      backColor: 4fd1ff
+      frontColor: e0fbff
+    }
+  }
+]

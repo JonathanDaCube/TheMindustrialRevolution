@@ -1,0 +1,12 @@
+name: Plasma
+description: Superheated ionized gas used to bore through ultra-dense ores and power boilers.
+gas: true
+color: c98bff
+barColor: c98bff
+lightColor: e5c2ff
+flammability: 1.5
+temperature: 1.5
+explosiveness: 1.2
+heatCapacity: 0.1
+viscosity: 0.1
+effect: melting

@@ -1,0 +1,40 @@
+type: Drill
+name: Plasma Drill
+description: Massive 5x5 rotary plasma bore with a central plasma window and outer cryofluid cooling ring.
+
+size: 5
+health: 2400
+armor: 8
+
+tier: 5
+drillTime: 160
+rotateSpeed: 5.5
+warmupSpeed: 0.012
+hardnessDrillMultiplier: 35
+liquidBoostIntensity: 1
+
+liquidCapacity: 60
+consumes: {
+  power: 12.0
+  liquids: [
+    plasma/0.15
+    cryofluid/0.1
+  ]
+}
+
+heatColor: c98bff
+rimColor: b56cff
+drawRim: true
+drillEffect: mineHuge
+updateEffect: smeltsmoke
+updateEffectChance: 0.04
+
+requirements: [
+  copper/260
+  graphite/180
+  silicon/160
+  titanium/150
+  thorium/110
+]
+category: production
+research: blast-drill

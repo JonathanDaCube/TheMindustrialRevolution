@@ -1,0 +1,5 @@
+type: OreBlock
+itemDrop: aluminum
+oreDefault: true
+oreScale: 24.5
+oreThreshold: 0.87

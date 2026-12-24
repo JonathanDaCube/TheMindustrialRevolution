@@ -1,0 +1,6 @@
+name: Gold
+description: A dense, conductive metal mined with Laser Drills or better.
+color: f5c542
+hardness: 4
+cost: 1.2
+research: aluminum
