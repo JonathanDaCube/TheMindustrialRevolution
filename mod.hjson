@@ -1,7 +1,7 @@
 name: "mindustrial-revolution"
 displayName: "The Mindustrial Revolution"
-author: "You"
+author: "JonathanDaCube"
 description: "The Mindustrial Revolution: Helios star system with custom terrain generators, Cryo team, Core: Hydrogen, vaultRange, Fluid Unloader, new ores & alloys, Fuel Mixer, octagonal 7x7 Payload Launch/Landing Pads, Aero logistics, cornerless Hexa turret, unified hitbox-block, Magnetic/Attractor blocks, and Spiked Wall."
-version: "1.0.28"
+version: "1.1.0"
 minGameVersion: "160"
 hidden: false
