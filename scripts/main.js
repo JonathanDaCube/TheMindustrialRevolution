@@ -2703,6 +2703,12 @@ payloadLaunchPad.buildType = () => extend(Building, {
     draw() {
         const fullSize = 7 * Vars.tilesize;
         Draw.rect(payloadLaunchPad.region, this.x, this.y, fullSize, fullSize);
+        const teamRegion = Core.atlas.find(MOD_PREFIX + "payload-launch-pad-team");
+        if (teamRegion && teamRegion.found()) {
+            Draw.color(this.team.color);
+            Draw.rect(teamRegion, this.x, this.y, fullSize, fullSize);
+            Draw.reset();
+        }
         if (this.heldPayload) {
             this.heldPayload.draw();
         }
@@ -2860,7 +2866,14 @@ payloadLandingPad.buildType = () => extend(Building, {
 
     draw() {
         const fullSize = 7 * Vars.tilesize;
-        Draw.rect(payloadLandingPad.region, this.x, this.y, fullSize, fullSize);
+        const rot = this.rotdeg();
+        Draw.rect(payloadLandingPad.region, this.x, this.y, fullSize, fullSize, rot);
+        const teamRegion = Core.atlas.find(MOD_PREFIX + "payload-landing-pad-team");
+        if (teamRegion && teamRegion.found()) {
+            Draw.color(this.team.color);
+            Draw.rect(teamRegion, this.x, this.y, fullSize, fullSize, rot);
+            Draw.reset();
+        }
         if (this.heldPayload) {
             this.heldPayload.draw();
         }
