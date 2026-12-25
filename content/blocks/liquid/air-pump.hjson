@@ -1,0 +1,39 @@
+type: GenericCrafter
+name: Air Pump
+description: Compresses atmospheric air into gas using power and outputs it into conduits.
+size: 2
+health: 220
+hasPower: true
+hasLiquids: true
+liquidCapacity: 40
+craftTime: 60
+outputLiquid: air/0.3
+consumes: {
+  power: 1.5
+}
+drawer: {
+  type: DrawMulti
+  drawers: [
+    {
+      type: DrawRegion
+      suffix: -bottom
+    }
+    {
+      type: DrawLiquidTile
+      drawLiquid: air
+      padding: 3
+    }
+    {
+      type: DrawDefault
+    }
+  ]
+}
+requirements: [
+  copper/45
+  lead/40
+  metaglass/30
+  silicon/25
+  titanium/25
+]
+category: liquid
+research: rotary-pump
