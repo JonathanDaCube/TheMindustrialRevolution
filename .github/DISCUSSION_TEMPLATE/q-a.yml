@@ -1,0 +1,34 @@
+title: "[Q&A] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Questions about **The Mindustrial Revolution** — whether from the mod author asking the community for help or players asking about the mod.
+  - type: dropdown
+    id: topic
+    attributes:
+      label: What is this question about?
+      options:
+        - Modding / JS & HJSON Help
+        - Sprites & Art Help
+        - Testing & Bug Reproduction
+        - Balance & Gameplay Feedback
+        - Installation / Mod Loading
+        - Tech Tree, Planets & Blocks
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: game-version
+    attributes:
+      label: Mindustry & Mod Version
+      description: Which Mindustry build (e.g. v8 build 160+) and mod version are you using?
+      placeholder: "e.g. Mindustry v160, The Mindustrial Revolution v1.1.0"
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: Describe what you're trying to do or what happened.
+      placeholder: "Include any error messages, screenshots, or mod conflicts if applicable."
+    validations:
+      required: true

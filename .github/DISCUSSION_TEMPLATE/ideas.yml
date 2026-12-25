@@ -1,0 +1,32 @@
+title: "[Idea] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Have an idea for **The Mindustrial Revolution**? Share new block, unit, planet, or balance suggestions below!
+  - type: dropdown
+    id: category
+    attributes:
+      label: Idea Category
+      options:
+        - New Block / Turret / Factory
+        - New Unit
+        - Planet / Moon / Sector Generation
+        - Balance & Tech Tree Tuning
+        - Sprites / Visuals / Audio
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Idea Description
+      description: Explain what it is, how it works, and where it fits in the Helios star system or tech tree.
+      placeholder: "Describe stats, inputs/outputs, or gameplay role..."
+    validations:
+      required: true
+  - type: textarea
+    id: balance
+    attributes:
+      label: Balance & Progression Notes (Optional)
+      description: Any thoughts on research cost, build cost, or tier placement?

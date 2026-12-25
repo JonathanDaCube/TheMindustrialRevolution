@@ -1,0 +1,25 @@
+title: "RELEASE "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Publish release notes or major updates for **The Mindustrial Revolution**.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: "e.g. v1.1.0"
+    validations:
+      required: true
+  - type: textarea
+    id: changelog
+    attributes:
+      label: What's New
+      description: Summarize new planets, blocks, units, balance changes, and bug fixes.
+    validations:
+      required: true
+  - type: textarea
+    id: install
+    attributes:
+      label: Notes / Upgrade Instructions (Optional)
+      description: Any compatibility notes or minimum Mindustry version requirements.

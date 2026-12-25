@@ -1,0 +1,14 @@
+title: "[Poll] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share context for this community poll below, and add your poll options using GitHub's poll builder.
+  - type: textarea
+    id: context
+    attributes:
+      label: Poll Context
+      description: Explain what we're voting on and any background details voters should know.
+      placeholder: "What are the options and trade-offs?"
+    validations:
+      required: true
