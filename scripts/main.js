@@ -1429,6 +1429,85 @@ function steerUnitToward(unit, tx, ty) {
     return dist;
 }
 
+function findClosestNodeToUnit(net, unit) {
+    let best = null;
+    let bestDistSq = Infinity;
+    for (let i = 0; i < net.nodes.length; i++) {
+        const n = net.nodes[i];
+        if (!n || !n.added) continue;
+        const dx = n.x - unit.x;
+        const dy = n.y - unit.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < bestDistSq) {
+            bestDistSq = d2;
+            best = n;
+        }
+    }
+    return best;
+}
+
+// Shortest path (by hop/distance) through connected logistics nodes
+function computeNodePath(net, startNode, endNode) {
+    if (!startNode || !endNode) return endNode ? [endNode] : [];
+    if (startNode === endNode) return [endNode];
+
+    const nodes = net.nodes;
+    const nLen = nodes.length;
+    const startIdx = nodes.indexOf(startNode);
+    const endIdx = nodes.indexOf(endNode);
+    if (startIdx < 0 || endIdx < 0) return [endNode];
+
+    const dist = new Array(nLen).fill(Infinity);
+    const prev = new Array(nLen).fill(-1);
+    const visited = new Array(nLen).fill(false);
+    dist[startIdx] = 0;
+
+    for (let step = 0; step < nLen; step++) {
+        let u = -1;
+        let bestD = Infinity;
+        for (let i = 0; i < nLen; i++) {
+            if (!visited[i] && dist[i] < bestD) {
+                bestD = dist[i];
+                u = i;
+            }
+        }
+        if (u === -1 || u === endIdx) break;
+        visited[u] = true;
+
+        const nu = nodes[u];
+        if (!nu || !nu.added) continue;
+        for (let v = 0; v < nLen; v++) {
+            if (visited[v]) continue;
+            const nv = nodes[v];
+            if (!nv || !nv.added) continue;
+            if (!withinBeaconRange(nu, nv)) continue;
+            const dx = nv.x - nu.x;
+            const dy = nv.y - nu.y;
+            const alt = dist[u] + Math.sqrt(dx * dx + dy * dy);
+            if (alt < dist[v]) {
+                dist[v] = alt;
+                prev[v] = u;
+            }
+        }
+    }
+
+    if (prev[endIdx] === -1) return [endNode];
+
+    const path = [];
+    let cur = endIdx;
+    while (cur !== -1) {
+        path.push(nodes[cur]);
+        if (cur === startIdx) break;
+        cur = prev[cur];
+    }
+    path.reverse();
+    // Skip startNode if the unit is already near it
+    if (path.length > 1 && path[0] === startNode) {
+        path.shift();
+    }
+    return path;
+}
+
 const LAND_TAKEOFF_TICKS = 75; // 1.25 seconds at 60 ticks/sec
 
 function findClosestSourcePlatform(net, item, targetPlatform, unit) {
@@ -1464,7 +1543,7 @@ function updateAeroLogistics() {
         if (!state) {
             const net = findNetworkForUnit(unit);
             if (!net) return;
-            state = { netId: net.id, phase: "idle", item: null, source: null, target: null, timer: 0 };
+            state = { netId: net.id, phase: "idle", item: null, source: null, target: null, path: [], pathIndex: 0, timer: 0 };
             aeroUnitState[uid] = state;
         }
 
@@ -1489,9 +1568,12 @@ function updateAeroLogistics() {
 
                 const src = findClosestSourcePlatform(net, task.item, task.platform, unit);
                 if (src) {
+                    const startNode = findClosestNodeToUnit(net, unit);
                     state.item = task.item;
                     state.source = src;
                     state.target = task.platform;
+                    state.path = computeNodePath(net, startNode, src);
+                    state.pathIndex = 0;
                     state.timer = 0;
                     state.phase = "to_source";
                     break;
@@ -1500,17 +1582,29 @@ function updateAeroLogistics() {
             return;
         }
 
-        // Phase 2: Fly to source Logistics Platform
+        // Phase 2: Fly node-by-node to source Logistics Platform
         if (state.phase === "to_source") {
             if (!state.source || !state.source.added || !state.target || !state.target.added) {
                 state.phase = "idle";
                 return;
             }
-            const dist = steerUnitToward(unit, state.source.x, state.source.y);
+            const waypoint = (state.path && state.pathIndex < state.path.length)
+                ? state.path[state.pathIndex]
+                : state.source;
+            if (!waypoint || !waypoint.added) {
+                state.phase = "idle";
+                return;
+            }
+            const dist = steerUnitToward(unit, waypoint.x, waypoint.y);
+            const isFinal = !state.path || state.pathIndex >= state.path.length - 1;
             if (dist <= 20) {
-                unit.vel.setZero();
-                state.timer = LAND_TAKEOFF_TICKS;
-                state.phase = "landing_source";
+                if (!isFinal) {
+                    state.pathIndex++;
+                } else {
+                    unit.vel.setZero();
+                    state.timer = LAND_TAKEOFF_TICKS;
+                    state.phase = "landing_source";
+                }
             }
             return;
         }
@@ -1539,29 +1633,52 @@ function updateAeroLogistics() {
             return;
         }
 
-        // Phase 2c: Take off from source (1.25s), then head to target
+        // Phase 2c: Take off from source (1.25s), then head node-by-node to target
         if (state.phase === "takeoff_source") {
             unit.vel.setZero();
             state.timer -= Time.delta;
             if (state.timer <= 0) {
-                state.phase = state.target && state.target.block === unloadingTunnel
-                    ? "to_tunnel_in"
-                    : "to_target";
+                const fullPath = computeNodePath(net, state.source, state.target);
+                if (state.target && state.target.block === unloadingTunnel) {
+                    // Fly through intermediate nodes first, then enter tunnel IN side
+                    if (fullPath.length > 0 && fullPath[fullPath.length - 1] === state.target) {
+                        fullPath.pop();
+                    }
+                    state.path = fullPath;
+                    state.pathIndex = 0;
+                    state.phase = "to_tunnel_in";
+                } else {
+                    state.path = fullPath;
+                    state.pathIndex = 0;
+                    state.phase = "to_target";
+                }
             }
             return;
         }
 
-        // Phase 3A: Fly to target Logistics Platform
+        // Phase 3A: Fly node-by-node to target Logistics Platform
         if (state.phase === "to_target") {
             if (!state.target || !state.target.added) {
                 state.phase = "idle";
                 return;
             }
-            const dist = steerUnitToward(unit, state.target.x, state.target.y);
+            const waypoint = (state.path && state.pathIndex < state.path.length)
+                ? state.path[state.pathIndex]
+                : state.target;
+            if (!waypoint || !waypoint.added) {
+                state.phase = "idle";
+                return;
+            }
+            const dist = steerUnitToward(unit, waypoint.x, waypoint.y);
+            const isFinal = !state.path || state.pathIndex >= state.path.length - 1;
             if (dist <= 20) {
-                unit.vel.setZero();
-                state.timer = LAND_TAKEOFF_TICKS;
-                state.phase = "landing_target";
+                if (!isFinal) {
+                    state.pathIndex++;
+                } else {
+                    unit.vel.setZero();
+                    state.timer = LAND_TAKEOFF_TICKS;
+                    state.phase = "landing_target";
+                }
             }
             return;
         }
@@ -1622,10 +1739,22 @@ function updateAeroLogistics() {
             return;
         }
 
-        // Phase 3B: Unloading Tunnel - fly to IN side; enter ONLY if >= 100 space remains
+        // Phase 3B: Unloading Tunnel - fly node-by-node, then to IN side; enter ONLY if >= 100 space remains
         if (state.phase === "to_tunnel_in") {
             if (!state.target || !state.target.added) {
                 state.phase = "idle";
+                return;
+            }
+            if (state.path && state.pathIndex < state.path.length) {
+                const waypoint = state.path[state.pathIndex];
+                if (!waypoint || !waypoint.added) {
+                    state.phase = "idle";
+                    return;
+                }
+                const wDist = steerUnitToward(unit, waypoint.x, waypoint.y);
+                if (wDist <= 20) {
+                    state.pathIndex++;
+                }
                 return;
             }
             const inPos = state.target.getTunnelInPos();
