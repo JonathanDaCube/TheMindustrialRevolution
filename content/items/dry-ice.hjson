@@ -1,0 +1,5 @@
+name: Dry Ice
+description: Supercooled solid coolant condensed from Air and Cryofluid. Cools turrets, reactors, and chambers 3x better than Cryofluid.
+color: b8f2ff
+cost: 1.5
+research: cryofluid-mixer

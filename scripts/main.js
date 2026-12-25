@@ -475,7 +475,11 @@ function attachSharedSerpuloTree(bodies) {
     }
     addTechNode(Blocks.spectre, hexaTurret);
 
-    // Register Blast turret under Lancer (30x build cost)
+    // Register Blast turret under Lancer (30x build cost) + require Air gas
+    const blastAir = Vars.content.liquid(MOD_PREFIX + "air");
+    if (blastAir) {
+        blastTurret.consumeLiquid(blastAir, 0.25);
+    }
     const blastAlum = Vars.content.item(MOD_PREFIX + "aluminum");
     const blastBrass = Vars.content.item(MOD_PREFIX + "brass");
     const blastBronze = Vars.content.item(MOD_PREFIX + "bronze");
@@ -2123,8 +2127,10 @@ hexaTurret.buildType = () => extend(Building, {
 // ---------------------------------------------------------------------------
 // Turret: Blast (3x3 PowerTurret, researched after Lancer)
 // Fires a large shockwave every 2 seconds (120 ticks):
+//   - Requires Power + Air gas to fire
+//   - Optional Blast Compound booster increases shockwave speed (1.75x)
 //   - 250 damage to ground units, 500 damage to naval units
-//   - Travels at 4 blocks/s on land, 10 blocks/s on water
+//   - Travels at 4 blocks/s on land, 10 blocks/s on water (7 / 17.5 when boosted)
 //   - Damage decays by 25 per second after firing
 //   - Accepts liquid coolants to reload faster
 // ---------------------------------------------------------------------------
@@ -2150,7 +2156,9 @@ const blastShockwaveBullet = extend(BulletType, {
         this.super$update(b);
         const tile = Vars.world.tileWorld(b.x, b.y);
         const onWater = tile != null && tile.floor() != null && tile.floor().isLiquid;
-        const targetSpeed = ((onWater ? 10 : 4) * Vars.tilesize) / 60;
+        const boosted = b.data != null && b.data.boosted === true;
+        const speedMul = boosted ? 1.75 : 1.0;
+        const targetSpeed = ((onWater ? 10 : 4) * speedMul * Vars.tilesize) / 60;
         b.vel.setLength(targetSpeed);
     },
 
@@ -2168,15 +2176,21 @@ const blastShockwaveBullet = extend(BulletType, {
     draw(b) {
         const tile = Vars.world.tileWorld(b.x, b.y);
         const onWater = tile != null && tile.floor() != null && tile.floor().isLiquid;
+        const boosted = b.data != null && b.data.boosted === true;
         const fade = Math.max(0.15, 1 - b.fin() * 0.75);
         const rot = b.rotation();
         const radius = 26 + b.fin() * 14;
 
-        Draw.color(onWater ? Color.valueOf("7cf4ff") : Color.valueOf("a8e6ff"), fade);
+        const outerColor = boosted
+            ? Color.valueOf("ff9c42")
+            : (onWater ? Color.valueOf("7cf4ff") : Color.valueOf("a8e6ff"));
+        const innerColor = boosted ? Color.valueOf("ffe5b4") : Color.white;
+
+        Draw.color(outerColor, fade);
         Lines.stroke(4.5 * fade);
         Lines.arc(b.x, b.y, radius, 0.34, rot - 61);
 
-        Draw.color(Color.white, fade * 0.9);
+        Draw.color(innerColor, fade * 0.9);
         Lines.stroke(2.0 * fade);
         Lines.arc(b.x, b.y, radius - 3, 0.28, rot - 50);
         Draw.reset();
@@ -2194,6 +2208,9 @@ const blastTurret = extend(PowerTurret, "blast", {
     targetAir: false,
     targetGround: true,
     hasPower: true,
+    hasItems: true,
+    itemCapacity: 10,
+    acceptsItems: true,
     hasLiquids: true,
     liquidCapacity: 30,
     coolantMultiplier: 2.0,
@@ -2209,6 +2226,21 @@ const blastTurret = extend(PowerTurret, "blast", {
 });
 blastTurret.consumePower(10.0);
 blastTurret.consumeCoolant(0.25);
+blastTurret.consumeItem(Items.blastCompound, 1).boost();
+
+blastTurret.buildType = () => extend(PowerTurret.PowerTurretBuild, blastTurret, {
+    acceptItem(source, item) {
+        return item === Items.blastCompound && this.items.get(item) < blastTurret.itemCapacity;
+    },
+
+    handleBullet(bullet, offsetX, offsetY, angleOffset) {
+        this.super$handleBullet(bullet, offsetX, offsetY, angleOffset);
+        if (bullet && this.items.get(Items.blastCompound) >= 1) {
+            this.items.remove(Items.blastCompound, 1);
+            bullet.data = { boosted: true };
+        }
+    }
+});
 
 
 // ---------------------------------------------------------------------------
@@ -3230,8 +3262,73 @@ Events.run(Trigger.update, () => {
         }
         routeIncomingFluidsToCoreNetworks();
         updateAeroLogistics();
+        updateDryIceCooling();
     }
 });
+
+// ---------------------------------------------------------------------------
+// Dry Ice Solid Coolant (3x Cryofluid cooling for adjacent Turrets, Reactors,
+// and Plasma Chambers). Consumes 1 Dry Ice every 180 ticks (3s) from any
+// adjacent storage/conveyor block.
+// ---------------------------------------------------------------------------
+const dryIceCoolTimerByPos = {};
+
+function tryConsumeAdjacentDryIce(build, dryIce) {
+    if (!build || !build.proximity) return false;
+    for (let i = 0; i < build.proximity.size; i++) {
+        const other = build.proximity.get(i);
+        if (!other || other.team !== build.team || !other.items) continue;
+        if (other.items.get(dryIce) >= 1) {
+            other.items.remove(dryIce, 1);
+            return true;
+        }
+    }
+    return false;
+}
+
+function updateDryIceCooling() {
+    const dryIce = Vars.content.item(MOD_PREFIX + "dry-ice");
+    if (!dryIce) return;
+
+    const dt = Time.delta;
+    Groups.build.each(build => {
+        if (!build || !build.added) return;
+        const isTurret = build instanceof Turret.TurretBuild;
+        const isReactor = build instanceof NuclearReactor.NuclearReactorBuild;
+        if (!isTurret && !isReactor) return;
+
+        const pos = build.pos();
+        let timer = dryIceCoolTimerByPos[pos] || 0;
+        if (timer <= 0) {
+            if (tryConsumeAdjacentDryIce(build, dryIce)) {
+                timer = 180;
+            }
+        }
+        if (timer > 0) {
+            timer -= dt;
+            dryIceCoolTimerByPos[pos] = timer;
+
+            if (isTurret) {
+                // Cryofluid has heatCapacity 0.9; 3x Cryofluid = 2.7 * coolantMultiplier
+                const mult = build.block && build.block.coolantMultiplier ? build.block.coolantMultiplier : 1;
+                if (build.reloadCounter !== undefined && build.block && build.reloadCounter < build.block.reload) {
+                    build.reloadCounter += 2.7 * mult * dt;
+                }
+            } else if (isReactor) {
+                // Cool reactor heat 3x faster than Cryofluid
+                if (build.heat !== undefined && build.heat > 0) {
+                    build.heat = Math.max(0, build.heat - 3 * 0.008 * dt);
+                }
+            }
+
+            if (Mathf.chance(0.05)) {
+                Fx.freezing.at(build.x + Mathf.range(6), build.y + Mathf.range(6));
+            }
+        } else {
+            delete dryIceCoolTimerByPos[pos];
+        }
+    });
+}
 
 Events.on(ConfigEvent, () => {
     logisticsDirty = true;
@@ -3272,13 +3369,23 @@ function initUltraheatedContent() {
 
         chamber.buildType = () => extend(GenericCrafter.GenericCrafterBuild, chamber, {
             heat: 0,
+            dryIceTimer: 0,
             updateTile() {
                 this.super$updateTile();
+
+                const dryIce = Vars.content.item(MOD_PREFIX + "dry-ice");
+                if (dryIce && this.dryIceTimer <= 0 && tryConsumeAdjacentDryIce(this, dryIce)) {
+                    this.dryIceTimer = 180;
+                }
+                const hasDryIce = this.dryIceTimer > 0;
+                if (hasDryIce) {
+                    this.dryIceTimer -= Time.delta;
+                }
 
                 const hasFuel = this.power != null && this.power.status > 0.1 &&
                                 this.items.get(Items.pyratite) > 0 &&
                                 this.liquids.get(Liquids.slag) > 0.5;
-                const hasCoolant = this.liquids.get(Liquids.cryofluid) > 0.5;
+                const hasCoolant = hasDryIce || this.liquids.get(Liquids.cryofluid) > 0.5;
 
                 if (hasFuel && !hasCoolant) {
                     this.heat += Time.delta / 180;
@@ -3299,7 +3406,8 @@ function initUltraheatedContent() {
                         this.kill();
                     }
                 } else {
-                    this.heat = Math.max(0, this.heat - Time.delta / 120);
+                    const coolRate = hasDryIce ? (3 * Time.delta / 120) : (Time.delta / 120);
+                    this.heat = Math.max(0, this.heat - coolRate);
                 }
             }
         });

@@ -1,0 +1,45 @@
+type: GenericCrafter
+name: Atmospheric Cooler
+description: Condenses compressed Air with Cryofluid and Power into solid Dry Ice coolant.
+size: 3
+health: 420
+hasPower: true
+hasLiquids: true
+hasItems: true
+liquidCapacity: 40
+itemCapacity: 20
+craftTime: 60
+outputItem: dry-ice/1
+consumes: {
+  power: 3.5
+  liquids: [
+    air/0.25
+    cryofluid/0.15
+  ]
+}
+drawer: {
+  type: DrawMulti
+  drawers: [
+    {
+      type: DrawRegion
+      suffix: -bottom
+    }
+    {
+      type: DrawLiquidTile
+      drawLiquid: cryofluid
+      padding: 4
+    }
+    {
+      type: DrawDefault
+    }
+  ]
+}
+requirements: [
+  titanium/90
+  lead/80
+  metaglass/70
+  silicon/70
+  aluminum/60
+]
+category: crafting
+research: cryofluid-mixer
