@@ -15,23 +15,6 @@ consumes: {
   }
 }
 outputLiquid: fuel/0.25
-drawer: {
-  type: DrawMulti
-  drawers: [
-    {
-      type: DrawRegion
-      suffix: -bottom
-    }
-    {
-      type: DrawLiquidTile
-      drawLiquid: fuel
-      padding: 6
-    }
-    {
-      type: DrawDefault
-    }
-  ]
-}
 requirements: [
   titanium/120
   aluminum/120
