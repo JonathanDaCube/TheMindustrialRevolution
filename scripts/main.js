@@ -475,6 +475,46 @@ function attachSharedSerpuloTree(bodies) {
     }
     addTechNode(Blocks.spectre, hexaTurret);
 
+    // Register Blast turret under Lancer (30x build cost)
+    const blastAlum = Vars.content.item(MOD_PREFIX + "aluminum");
+    const blastBrass = Vars.content.item(MOD_PREFIX + "brass");
+    const blastBronze = Vars.content.item(MOD_PREFIX + "bronze");
+    if (blastAlum && blastBrass && blastBronze) {
+        blastTurret.requirements = ItemStack.with(
+            Items.copper, 300,
+            Items.lead, 220,
+            Items.titanium, 180,
+            Items.silicon, 180,
+            blastAlum, 140,
+            blastBrass, 100,
+            blastBronze, 100
+        );
+        addTechNode(
+            Blocks.lancer,
+            blastTurret,
+            ItemStack.with(
+                Items.copper, 9000,
+                Items.lead, 6600,
+                Items.titanium, 5400,
+                Items.silicon, 5400,
+                blastAlum, 4200,
+                blastBrass, 3000,
+                blastBronze, 3000
+            )
+        );
+    } else {
+        addTechNode(
+            Blocks.lancer,
+            blastTurret,
+            ItemStack.with(
+                Items.copper, 9000,
+                Items.lead, 6600,
+                Items.titanium, 5400,
+                Items.silicon, 5400
+            )
+        );
+    }
+
     // Register Magnetic & Attractor build costs + 50x research costs behind Force Projector
     const maAlum = Vars.content.item(MOD_PREFIX + "aluminum");
     if (maAlum) {
@@ -2078,6 +2118,97 @@ hexaTurret.buildType = () => extend(Building, {
         this.partsSpawned = read.bool();
     }
 });
+
+
+// ---------------------------------------------------------------------------
+// Turret: Blast (3x3 PowerTurret, researched after Lancer)
+// Fires a large shockwave every 2 seconds (120 ticks):
+//   - 250 damage to ground units, 500 damage to naval units
+//   - Travels at 4 blocks/s on land, 10 blocks/s on water
+//   - Damage decays by 25 per second after firing
+//   - Accepts liquid coolants to reload faster
+// ---------------------------------------------------------------------------
+const blastShockwaveBullet = extend(BulletType, {
+    speed: (4 * Vars.tilesize) / 60,
+    lifetime: 600,
+    damage: 250,
+    hitSize: 28,
+    pierce: true,
+    pierceCap: -1,
+    collidesTiles: false,
+    collidesAir: false,
+    collidesGround: true,
+    hittable: false,
+    absorbable: false,
+    reflectable: false,
+    keepVelocity: false,
+    shootEffect: Fx.shockwave,
+    hitEffect: Fx.hitLancer,
+    despawnEffect: Fx.none,
+
+    update(b) {
+        this.super$update(b);
+        const tile = Vars.world.tileWorld(b.x, b.y);
+        const onWater = tile != null && tile.floor() != null && tile.floor().isLiquid;
+        const targetSpeed = ((onWater ? 10 : 4) * Vars.tilesize) / 60;
+        b.vel.setLength(targetSpeed);
+    },
+
+    hitEntity(b, entity, health) {
+        if (!(entity instanceof Unit) || entity.isFlying()) return;
+        const isNaval = entity.type != null && entity.type.naval;
+        const baseDmg = isNaval ? 500 : 250;
+        const elapsedSec = b.time / 60;
+        const finalDmg = Math.max(0, baseDmg - 25 * elapsedSec);
+        if (finalDmg > 0) {
+            entity.damage(finalDmg);
+        }
+    },
+
+    draw(b) {
+        const tile = Vars.world.tileWorld(b.x, b.y);
+        const onWater = tile != null && tile.floor() != null && tile.floor().isLiquid;
+        const fade = Math.max(0.15, 1 - b.fin() * 0.75);
+        const rot = b.rotation();
+        const radius = 26 + b.fin() * 14;
+
+        Draw.color(onWater ? Color.valueOf("7cf4ff") : Color.valueOf("a8e6ff"), fade);
+        Lines.stroke(4.5 * fade);
+        Lines.arc(b.x, b.y, radius, 0.34, rot - 61);
+
+        Draw.color(Color.white, fade * 0.9);
+        Lines.stroke(2.0 * fade);
+        Lines.arc(b.x, b.y, radius - 3, 0.28, rot - 50);
+        Draw.reset();
+    }
+});
+
+const blastTurret = extend(PowerTurret, "blast", {
+    size: 3,
+    health: 1650,
+    range: 240,
+    reload: 120,
+    rotateSpeed: 4.5,
+    shootCone: 15,
+    shootY: 10,
+    targetAir: false,
+    targetGround: true,
+    hasPower: true,
+    hasLiquids: true,
+    liquidCapacity: 30,
+    coolantMultiplier: 2.0,
+    shootType: blastShockwaveBullet,
+    shootSound: Sounds.shockBlast,
+    category: Category.turret,
+    requirements: ItemStack.with(
+        Items.copper, 300,
+        Items.lead, 220,
+        Items.titanium, 180,
+        Items.silicon, 180
+    )
+});
+blastTurret.consumePower(10.0);
+blastTurret.consumeCoolant(0.25);
 
 
 // ---------------------------------------------------------------------------

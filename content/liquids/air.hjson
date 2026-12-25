@@ -1,0 +1,11 @@
+name: Air
+description: Compressed atmospheric air extracted by an Air Pump.
+gas: true
+color: d8f3ff
+barColor: d8f3ff
+lightColor: eefaff
+flammability: 0.0
+temperature: 0.5
+explosiveness: 0.0
+heatCapacity: 0.25
+viscosity: 0.05
