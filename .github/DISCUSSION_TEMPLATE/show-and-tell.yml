@@ -1,0 +1,26 @@
+title: "[Showcase] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Show off your **Helios** bases, schematics, sector captures, Payload Launch/Landing Pad setups, or custom sprites!
+  - type: dropdown
+    id: showcase-type
+    attributes:
+      label: What are you sharing?
+      options:
+        - Base / Sector Build
+        - Schematic (Aero Logistics, Plasma, Forge, etc.)
+        - Custom Sprites / Art
+        - Gameplay Clip / Achievement
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Description & Screenshots
+      description: Share screenshots, schematic strings, or notes on how your setup works.
+      placeholder: "Drag and drop images or paste your schematic here..."
+    validations:
+      required: true

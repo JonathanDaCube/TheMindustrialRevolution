@@ -1,0 +1,13 @@
+title: "[General] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Start a general conversation about **The Mindustrial Revolution**!
+  - type: textarea
+    id: message
+    attributes:
+      label: Topic
+      description: What would you like to discuss?
+    validations:
+      required: true
