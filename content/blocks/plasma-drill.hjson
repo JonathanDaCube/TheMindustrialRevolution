@@ -7,10 +7,10 @@ health: 2400
 armor: 8
 
 tier: 5
-drillTime: 160
+drillTime: 43
 rotateSpeed: 5.5
 warmupSpeed: 0.012
-hardnessDrillMultiplier: 35
+hardnessDrillMultiplier: 7.7
 liquidBoostIntensity: 1
 
 liquidCapacity: 60
